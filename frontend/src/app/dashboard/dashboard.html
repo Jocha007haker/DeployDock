@@ -1,0 +1,126 @@
+
+<div class="dashboard">
+  <section class="welcome">
+    <div>
+      <span class="eyebrow">OVERVIEW / SYSTEM DASHBOARD</span>
+      <h2>Infrastructure Overview</h2>
+      <p>Monitor and manage your infrastructure from one place.</p>
+    </div>
+    <span class="environment">LOCAL ENVIRONMENT</span>
+  </section>
+
+  <section class="metrics-grid">
+    @for (metric of metrics; track metric.label) {
+      <article class="metric-card">
+        <div class="metric-header">
+          <span>{{ metric.label }}</span>
+          <span class="metric-icon">{{ metric.icon }}</span>
+        </div>
+        <strong class="metric-value">{{ metric.value }}</strong>
+        <span class="metric-detail">{{ metric.detail }}</span>
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="metric.progress"></div>
+        </div>
+      </article>
+    }
+  </section>
+
+  <section class="overview-grid">
+    <article class="panel system-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">INFRASTRUCTURE</span>
+          <h3>System Overview</h3>
+        </div>
+        <span class="online-label"><i></i> Operational</span>
+      </div>
+
+      <div class="system-details">
+        <div>
+          <span>Operating System</span>
+          <strong>Linux</strong>
+        </div>
+        <div>
+          <span>Architecture</span>
+          <strong>x86_64</strong>
+        </div>
+        <div>
+          <span>Docker Engine</span>
+          <strong>Not connected</strong>
+        </div>
+        <div>
+          <span>API Version</span>
+          <strong>0.1.0</strong>
+        </div>
+        <div>
+          <span>Server Uptime</span>
+          <strong>--</strong>
+        </div>
+        <div>
+          <span>Network</span>
+          <strong>Monitoring pending</strong>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel activity-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">LATEST EVENTS</span>
+          <h3>Recent Activity</h3>
+        </div>
+        <span class="view-label">ACTIVITY LOG</span>
+      </div>
+
+      <div class="activity-list">
+        @for (activity of activities; track activity.title) {
+          <div class="activity-item">
+            <span class="activity-dot" [class]="activity.type"></span>
+            <div class="activity-content">
+              <strong>{{ activity.title }}</strong>
+              <span>{{ activity.description }}</span>
+              <small>{{ activity.time }}</small>
+            </div>
+          </div>
+        }
+      </div>
+    </article>
+  </section>
+
+  <section class="panel deployments-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">DEPLOYMENT HISTORY</span>
+        <h3>Recent Deployments</h3>
+      </div>
+      <span class="view-label">LATEST 4 RECORDS</span>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>APPLICATION</th>
+            <th>BRANCH</th>
+            <th>STATUS</th>
+            <th>TIME</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (deployment of deployments; track deployment.name) {
+            <tr>
+              <td>{{ deployment.name }}</td>
+              <td><span class="branch">{{ deployment.branch }}</span></td>
+              <td>
+                <span class="deployment-status" [class.failed]="deployment.status === 'Failed'">
+                  {{ deployment.status }}
+                </span>
+              </td>
+              <td>{{ deployment.time }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

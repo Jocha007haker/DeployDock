@@ -1,0 +1,25 @@
+
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #111416;
+}
+
+.main-container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.page-content {
+  flex: 1;
+  padding: 28px;
+  overflow-x: auto;
+}

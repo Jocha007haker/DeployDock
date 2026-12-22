@@ -1,0 +1,42 @@
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">D</div>
+    <div class="brand-text">
+      <strong>DeployDock</strong>
+      <span>DEPLOYMENT MANAGER</span>
+    </div>
+  </div>
+
+  <div class="sidebar-server">
+    <span class="server-indicator"></span>
+    <div>
+      <strong>Local Server</strong>
+      <small>Development environment</small>
+    </div>
+  </div>
+
+  <nav class="sidebar-navigation">
+    @for (group of navigation; track group.section) {
+      <div class="nav-group">
+        <span class="nav-section">{{ group.section }}</span>
+
+        @for (item of group.items; track item.route) {
+          <a
+            class="nav-item"
+            [routerLink]="item.route"
+            routerLinkActive="active"
+          >
+            <span class="nav-icon">{{ item.icon }}</span>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </div>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <span>DeployDock v0.1.0</span>
+    <span>Infrastructure platform</span>
+  </div>
+</aside>

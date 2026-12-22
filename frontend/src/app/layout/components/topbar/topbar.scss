@@ -1,0 +1,165 @@
+
+:host {
+  display: block;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 76px;
+  padding: 0 30px;
+  background: #191c1f;
+  border-bottom: 1px solid #292d31;
+  color: #e5e8ec;
+}
+
+.page-heading {
+  .breadcrumb {
+    color: #737d88;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  h1 {
+    margin: 5px 0 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 245px;
+  height: 35px;
+  padding: 0 10px;
+  background: #202428;
+  border: 1px solid #30363c;
+
+  span {
+    color: #7d8995;
+    font-size: 19px;
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: #e5e8ec;
+    font-size: 11px;
+  }
+
+  kbd {
+    color: #7d8792;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #9ca6b0;
+  font-size: 10px;
+}
+
+.status-dot,
+.notification-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.status-dot {
+  background: #36c98f;
+}
+
+.notification-button {
+  position: relative;
+  background: transparent;
+  border: 0;
+  color: #aeb6c0;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.notification-indicator {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  background: #3487f5;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 18px;
+  border-left: 1px solid #30363c;
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: #253d59;
+  color: #8cbcff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    font-size: 10px;
+  }
+
+  span {
+    color: #7d8792;
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 850px) {
+  .search-box {
+    width: 180px;
+  }
+
+  .profile-info,
+  .connection-status {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    padding: 0 14px;
+  }
+
+  .topbar-actions {
+    gap: 12px;
+  }
+
+  .search-box {
+    width: 130px;
+  }
+
+  .search-box kbd {
+    display: none;
+  }
+}
