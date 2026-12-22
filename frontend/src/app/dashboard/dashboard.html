@@ -1,4 +1,3 @@
-
 <div class="dashboard">
   <section class="welcome">
     <div>
@@ -6,11 +5,18 @@
       <h2>Infrastructure Overview</h2>
       <p>Monitor and manage your infrastructure from one place.</p>
     </div>
-    <span class="environment">LOCAL ENVIRONMENT</span>
+    <div class="actions-row">
+      <span class="environment">{{ data()?.metrics?.docker_available ? 'DOCKER ENGINE' : 'MANAGED RUNTIME' }}</span>
+      <button type="button" class="btn btn-sm" (click)="refresh()">Refresh</button>
+    </div>
   </section>
 
+  @if (error()) {
+    <div class="alert-banner error">{{ error() }}</div>
+  }
+
   <section class="metrics-grid">
-    @for (metric of metrics; track metric.label) {
+    @for (metric of metrics(); track metric.label) {
       <article class="metric-card">
         <div class="metric-header">
           <span>{{ metric.label }}</span>
@@ -37,28 +43,28 @@
 
       <div class="system-details">
         <div>
-          <span>Operating System</span>
-          <strong>Linux</strong>
-        </div>
-        <div>
-          <span>Architecture</span>
-          <strong>x86_64</strong>
+          <span>Applications</span>
+          <strong>{{ data()?.metrics?.total_applications ?? 0 }} registered</strong>
         </div>
         <div>
           <span>Docker Engine</span>
-          <strong>Not connected</strong>
+          <strong>{{ data()?.metrics?.docker_available ? 'Connected' : 'Simulated Fallback' }}</strong>
         </div>
         <div>
           <span>API Version</span>
-          <strong>0.1.0</strong>
+          <strong>1.0.0</strong>
         </div>
         <div>
           <span>Server Uptime</span>
-          <strong>--</strong>
+          <strong>{{ data()?.metrics?.uptime || '--' }}</strong>
         </div>
         <div>
-          <span>Network</span>
-          <strong>Monitoring pending</strong>
+          <span>Network RX / TX</span>
+          <strong>{{ data()?.metrics?.network_rx_mbps ?? 0 }} / {{ data()?.metrics?.network_tx_mbps ?? 0 }} Mbps</strong>
+        </div>
+        <div>
+          <span>Unread Alerts</span>
+          <strong><a routerLink="/notifications" style="color: #6fa8f5; text-decoration: none;">{{ data()?.unread_alerts ?? 0 }} alerts</a></strong>
         </div>
       </div>
     </article>
@@ -69,17 +75,17 @@
           <span class="eyebrow">LATEST EVENTS</span>
           <h3>Recent Activity</h3>
         </div>
-        <span class="view-label">ACTIVITY LOG</span>
+        <a routerLink="/logs" class="view-label" style="text-decoration: none;">VIEW ALL LOGS</a>
       </div>
 
       <div class="activity-list">
-        @for (activity of activities; track activity.title) {
+        @for (log of data()?.recent_logs ?? []; track log.id) {
           <div class="activity-item">
-            <span class="activity-dot" [class]="activity.type"></span>
+            <span class="activity-dot" [class]="log.level === 'ERROR' ? 'error' : (log.level === 'WARN' ? 'info' : 'success')"></span>
             <div class="activity-content">
-              <strong>{{ activity.title }}</strong>
-              <span>{{ activity.description }}</span>
-              <small>{{ activity.time }}</small>
+              <strong>{{ log.source.toUpperCase() }} — {{ log.level }}</strong>
+              <span>{{ log.message }}</span>
+              <small>{{ log.created_at | date:'short' }}</small>
             </div>
           </div>
         }
@@ -93,7 +99,7 @@
         <span class="eyebrow">DEPLOYMENT HISTORY</span>
         <h3>Recent Deployments</h3>
       </div>
-      <span class="view-label">LATEST 4 RECORDS</span>
+      <a routerLink="/deployments" class="view-label" style="text-decoration: none;">ALL DEPLOYMENTS</a>
     </div>
 
     <div class="table-container">
@@ -102,21 +108,23 @@
           <tr>
             <th>APPLICATION</th>
             <th>BRANCH</th>
+            <th>COMMIT</th>
             <th>STATUS</th>
             <th>TIME</th>
           </tr>
         </thead>
         <tbody>
-          @for (deployment of deployments; track deployment.name) {
+          @for (deployment of data()?.recent_deployments ?? []; track deployment.id) {
             <tr>
-              <td>{{ deployment.name }}</td>
+              <td>{{ deployment.application_name || deployment.application_id }}</td>
               <td><span class="branch">{{ deployment.branch }}</span></td>
+              <td><code>{{ deployment.commit_hash }}</code></td>
               <td>
-                <span class="deployment-status" [class.failed]="deployment.status === 'Failed'">
+                <span class="badge" [class]="deployment.status">
                   {{ deployment.status }}
                 </span>
               </td>
-              <td>{{ deployment.time }}</td>
+              <td>{{ deployment.started_at | date:'short' }}</td>
             </tr>
           }
         </tbody>

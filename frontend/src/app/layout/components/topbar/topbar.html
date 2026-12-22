@@ -1,4 +1,3 @@
-
 <header class="topbar">
   <div class="page-heading">
     <span class="breadcrumb">DEPLOYDOCK /</span>
@@ -6,28 +5,24 @@
   </div>
 
   <div class="topbar-actions">
-    <label class="search-box">
-      <span>⌕</span>
-      <input type="search" placeholder="Search anything..." />
-      <kbd>CTRL K</kbd>
-    </label>
-
     <div class="connection-status">
-      <span class="status-dot"></span>
-      <span>Connected</span>
+      <span class="status-dot" [style.background]="apiConnected() ? '#34d399' : '#f87171'"></span>
+      <span>{{ apiConnected() ? 'API Connected' : 'API Offline' }}</span>
     </div>
 
-    <button class="notification-button" aria-label="Notifications">
+    <a routerLink="/notifications" class="notification-button" aria-label="Notifications" title="Notifications">
       ♧
       <span class="notification-indicator"></span>
-    </button>
+    </a>
 
     <div class="profile">
-      <div class="profile-avatar">JD</div>
+      <div class="profile-avatar">{{ initials() }}</div>
       <div class="profile-info">
-        <strong>Administrator</strong>
-        <span>System Admin</span>
+        <strong>{{ user()?.name || 'Administrator' }}</strong>
+        <span>{{ user()?.role || 'admin' }}</span>
       </div>
     </div>
+
+    <button type="button" class="btn btn-sm" (click)="logout()">Sign Out</button>
   </div>
 </header>

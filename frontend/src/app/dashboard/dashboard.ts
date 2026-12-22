@@ -1,31 +1,78 @@
-
-import { Component } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { ApiService, DashboardData } from '../core/services/api.service';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [],
+  imports: [DatePipe, RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })
-export class Dashboard {
-  protected readonly metrics = [
-    { label: 'CPU USAGE', value: '24.8%', detail: 'Normal operation', icon: 'CPU', progress: 25, status: 'normal' },
-    { label: 'MEMORY USAGE', value: '6.4 GB', detail: 'Of 16 GB available', icon: 'RAM', progress: 40, status: 'normal' },
-    { label: 'DISK USAGE', value: '128 GB', detail: 'Of 512 GB available', icon: 'SSD', progress: 25, status: 'normal' },
-    { label: 'ACTIVE CONTAINERS', value: '08', detail: '8 running containers', icon: 'CTR', progress: 80, status: 'normal' }
-  ];
+export class Dashboard implements OnInit {
+  private readonly api = inject(ApiService);
 
-  protected readonly deployments = [
-    { name: 'api-production', branch: 'main', status: 'Successful', time: '12 min ago' },
-    { name: 'frontend-dashboard', branch: 'main', status: 'Successful', time: '34 min ago' },
-    { name: 'worker-service', branch: 'develop', status: 'Failed', time: '1 hour ago' },
-    { name: 'database-service', branch: 'main', status: 'Successful', time: '3 hours ago' }
-  ];
+  protected readonly loading = signal(true);
+  protected readonly error = signal('');
+  protected readonly data = signal<DashboardData | null>(null);
 
-  protected readonly activities = [
-    { title: 'Deployment completed', description: 'api-production deployed successfully', time: '12 min ago', type: 'success' },
-    { title: 'Container restarted', description: 'worker-service restarted', time: '28 min ago', type: 'info' },
-    { title: 'Configuration updated', description: 'Environment variables modified', time: '45 min ago', type: 'info' },
-    { title: 'Deployment failed', description: 'worker-service deployment failed', time: '1 hour ago', type: 'error' }
-  ];
+  protected readonly metrics = computed(() => {
+    const m = this.data()?.metrics;
+    if (!m) {
+      return [
+        { label: 'CPU USAGE', value: '--', detail: 'Loading...', icon: 'CPU', progress: 0 },
+        { label: 'MEMORY USAGE', value: '--', detail: 'Loading...', icon: 'RAM', progress: 0 },
+        { label: 'DISK USAGE', value: '--', detail: 'Loading...', icon: 'SSD', progress: 0 },
+        { label: 'ACTIVE CONTAINERS', value: '--', detail: 'Loading...', icon: 'CTR', progress: 0 }
+      ];
+    }
+    return [
+      {
+        label: 'CPU USAGE',
+        value: `${m.cpu_percent}%`,
+        detail: `${m.goroutines} active goroutines`,
+        icon: 'CPU',
+        progress: m.cpu_percent
+      },
+      {
+        label: 'MEMORY USAGE',
+        value: `${m.memory_used_gb} GB`,
+        detail: `Of ${m.memory_total_gb} GB available`,
+        icon: 'RAM',
+        progress: m.memory_percent
+      },
+      {
+        label: 'DISK USAGE',
+        value: `${m.disk_used_gb} GB`,
+        detail: `Of ${m.disk_total_gb} GB available`,
+        icon: 'SSD',
+        progress: m.disk_percent
+      },
+      {
+        label: 'ACTIVE CONTAINERS',
+        value: String(m.active_containers).padStart(2, '0'),
+        detail: `${m.active_containers} of ${m.total_containers} running`,
+        icon: 'CTR',
+        progress: m.total_containers ? Math.round((m.active_containers / m.total_containers) * 100) : 0
+      }
+    ];
+  });
+
+  ngOnInit(): void {
+    this.refresh();
+  }
+
+  protected refresh(): void {
+    this.loading.set(true);
+    this.api.getDashboard().subscribe({
+      next: (res) => {
+        this.data.set(res);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('Unable to load dashboard metrics from API');
+        this.loading.set(false);
+      }
+    });
+  }
 }
