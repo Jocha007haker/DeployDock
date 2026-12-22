@@ -7,33 +7,21 @@ import (
 	"testing"
 )
 
-type healthResponse struct {
-	Status  string `json:"status"`
-	Service string `json:"service"`
-	Version string `json:"version"`
-}
-
 func TestHealthEndpoint(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/api/health", nil)
 	rec := httptest.NewRecorder()
 
-	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		_ = json.NewEncoder(w).Encode(healthResponse{
-			Status:  "healthy",
-			Service: "DeployDock API",
-			Version: "1.0.0",
-		})
-	})
-
-	handler.ServeHTTP(rec, req)
+	Health(rec, req)
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("expected status 200, got %d", rec.Code)
 	}
 
-	var response healthResponse
+	if rec.Header().Get("Content-Type") != "application/json" {
+		t.Fatal("expected application/json content type")
+	}
+
+	var response HealthResponse
 	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil {
 		t.Fatalf("invalid JSON response: %v", err)
 	}
@@ -44,5 +32,20 @@ func TestHealthEndpoint(t *testing.T) {
 
 	if response.Service != "DeployDock API" {
 		t.Errorf("unexpected service: %s", response.Service)
+	}
+
+	if response.Version != "1.0.0" {
+		t.Errorf("unexpected version: %s", response.Version)
+	}
+}
+
+func TestHealthEndpointMethodNotAllowed(t *testing.T) {
+	req := httptest.NewRequest(http.MethodPost, "/api/health", nil)
+	rec := httptest.NewRecorder()
+
+	Health(rec, req)
+
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("expected status 405, got %d", rec.Code)
 	}
 }

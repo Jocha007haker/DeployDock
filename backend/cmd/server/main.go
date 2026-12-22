@@ -2,48 +2,33 @@ package main
 
 import (
 	"deploydock/internal/api/middleware"
-	"encoding/json"
+	"deploydock/internal/api/routes"
+	"deploydock/internal/config"
+	"deploydock/internal/database"
 	"log"
 	"net/http"
-	"os"
 )
 
-type HealthResponse struct {
-	Status  string `json:"status"`
-	Service string `json:"service"`
-	Version string `json:"version"`
-}
-
-func healthHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-
-	response := HealthResponse{
-		Status:  "healthy",
-		Service: "DeployDock API",
-		Version: "1.0.0",
-	}
-
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(response)
-}
-
 func main() {
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
+	cfg := config.Load()
+
+	db, err := database.Connect(cfg.DatabaseURL)
+	if err != nil {
+		log.Fatalf("Database initialization failed: %v", err)
+	}
+	defer db.Close()
+
+	handler := middleware.CORS(cfg.AllowedOrigin, routes.New())
+
+	server := &http.Server{
+		Addr:    ":" + cfg.Port,
+		Handler: handler,
 	}
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("/api/health", healthHandler)
+	log.Printf("DeployDock API running on port %s", cfg.Port)
+	log.Println("PostgreSQL connection established")
 
-	log.Printf("DeployDock API running on port %s", port)
-
-	if err := http.ListenAndServe(":"+port, middleware.CORS(mux)); err != nil {
+	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatal(err)
 	}
 }
